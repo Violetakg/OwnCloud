@@ -9,6 +9,9 @@ env:
     target=template_release optimize=speed production=yes
     vulkan=no disable_xr=yes module_openxr_enabled=no
     module_mobile_vr_enabled=no module_webxr_enabled=no
+    disable_physics_2d=yes disable_navigation_2d=yes
+    module_theora_enabled=no module_gridmap_enabled=no
+    cache_path=.scons_cache cache_limit=3
 
 jobs:
   android:
@@ -18,6 +21,11 @@ jobs:
         with:
           repository: godotengine/godot
           ref: ${{ env.GODOT_TAG }}
+      - uses: actions/cache@v4
+        with:
+          path: .scons_cache
+          key: scons-android-${{ env.GODOT_TAG }}-${{ github.run_id }}
+          restore-keys: scons-android-${{ env.GODOT_TAG }}-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -28,6 +36,7 @@ jobs:
       - name: Install SCons and NDK
         run: |
           pip install scons
+          python misc/scripts/install_swappy_android.py
           NDK=$(grep -oP "ndkVersion\s*:\s*'\K[0-9.]+" platform/android/java/app/config.gradle)
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK"
       - name: Build libraries
@@ -51,6 +60,11 @@ jobs:
         with:
           repository: godotengine/godot
           ref: ${{ env.GODOT_TAG }}
+      - uses: actions/cache@v4
+        with:
+          path: .scons_cache
+          key: scons-web-${{ env.GODOT_TAG }}-${{ github.run_id }}
+          restore-keys: scons-web-${{ env.GODOT_TAG }}-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
