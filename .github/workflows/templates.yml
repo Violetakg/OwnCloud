@@ -1,0 +1,68 @@
+name: Godot templates leves
+
+on:
+  workflow_dispatch:
+
+env:
+  GODOT_TAG: 4.7.1-stable
+  FLAGS: >-
+    target=template_release optimize=speed production=yes
+    vulkan=no disable_xr=yes module_openxr_enabled=no
+    module_mobile_vr_enabled=no module_webxr_enabled=no
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: godotengine/godot
+          ref: ${{ env.GODOT_TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SCons and NDK
+        run: |
+          pip install scons
+          NDK=$(grep -oP "ndkVersion\s*:\s*'\K[0-9.]+" platform/android/java/app/config.gradle)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK"
+      - name: Build libraries
+        run: |
+          scons platform=android arch=arm64 $FLAGS
+          scons platform=android arch=arm32 $FLAGS
+      - name: Build APK template
+        run: |
+          cd platform/android/java
+          ./gradlew generateGodotTemplates
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-template
+          path: bin/android_release.apk
+          if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: godotengine/godot
+          ref: ${{ env.GODOT_TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.11
+      - name: Build web template
+        run: |
+          pip install scons
+          scons platform=web threads=no $FLAGS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-template
+          path: bin/godot.web.template_release*.zip
+          if-no-files-found: error
