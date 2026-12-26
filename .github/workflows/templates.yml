@@ -1,4 +1,4 @@
-name: Godot templates leves
+name: Godot templates mais leves
 
 on:
   workflow_dispatch:
@@ -6,13 +6,19 @@ on:
 env:
   GODOT_TAG: 4.7.1-stable
   FLAGS: >-
-    target=template_release production=yes
+    target=template_release production=yes lto=full
     vulkan=no disable_xr=yes module_openxr_enabled=no
     module_mobile_vr_enabled=no module_webxr_enabled=no
     disable_physics_2d=yes disable_navigation_2d=yes
+    disable_advanced_gui=yes deprecated=no
     module_theora_enabled=no module_gridmap_enabled=no
     module_godot_physics_3d_enabled=no module_csg_enabled=no
     module_text_server_adv_enabled=no module_text_server_fb_enabled=yes
+    module_enet_enabled=no module_websocket_enabled=no
+    module_webrtc_enabled=no module_upnp_enabled=no
+    module_multiplayer_enabled=no module_jsonrpc_enabled=no
+    module_camera_enabled=no module_interactive_music_enabled=no
+    module_zip_enabled=no module_bmp_enabled=no module_tga_enabled=no
     cache_path=.scons_cache cache_limit=3
 
 jobs:
@@ -26,8 +32,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .scons_cache
-          key: scons-android-${{ env.GODOT_TAG }}-${{ github.run_id }}
-          restore-keys: scons-android-${{ env.GODOT_TAG }}-
+          key: scons-lite-android-${{ env.GODOT_TAG }}-${{ github.run_id }}
+          restore-keys: scons-lite-android-${{ env.GODOT_TAG }}-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -51,7 +57,7 @@ jobs:
           ./gradlew generateGodotTemplates
       - uses: actions/upload-artifact@v4
         with:
-          name: android-template
+          name: android-template-lite
           path: bin/android_release.apk
           if-no-files-found: error
 
@@ -65,8 +71,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .scons_cache
-          key: scons-web-${{ env.GODOT_TAG }}-${{ github.run_id }}
-          restore-keys: scons-web-${{ env.GODOT_TAG }}-
+          key: scons-lite-web-${{ env.GODOT_TAG }}-${{ github.run_id }}
+          restore-keys: scons-lite-web-${{ env.GODOT_TAG }}-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -79,6 +85,6 @@ jobs:
           scons platform=web threads=no optimize=size $FLAGS
       - uses: actions/upload-artifact@v4
         with:
-          name: web-template
+          name: web-template-lite
           path: bin/godot.web.template_release*.zip
           if-no-files-found: error
